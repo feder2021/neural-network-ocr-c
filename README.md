@@ -1,82 +1,86 @@
-# Red neuronal multicapa en C para reconocimiento de caracteres (OCR)
+# Multilayer neural network in C for character recognition (OCR)
+
+*[Leer en español](README.es.md)*
 
 [![CI](https://github.com/feder2021/neural-network-ocr-c/actions/workflows/ci.yml/badge.svg)](https://github.com/feder2021/neural-network-ocr-c/actions/workflows/ci.yml)
 
-Biblioteca de redes neuronales multicapa escrita en C99, sin dependencias externas, y dos programas que la usan: uno entrena la red con una tipografía y el otro lee el texto de una imagen.
+A multilayer neural network library written in C99 with no external dependencies, and two programs that use it: one trains the network on a typeface and the other reads the text in an image.
 
-La teoría, el diseño y las pruebas están en [Informe.md](Informe.md) (también en [PDF](Informe.pdf)).
+Theory, design and tests are in the technical report, which is written in Spanish: [Informe.md](Informe.md) (also as a [PDF](Informe.pdf)).
 
-## Qué hace
+> The code uses Spanish names (`matriz_t`, `entrenar`, `procesar`, and so on). The table in [Project layout](#project-layout) gives the English equivalents.
 
-- Construye una red con cualquier cantidad de capas y de neuronas. Cada capa usa una función de activación a elección: sigmoidea, ReLU, identidad o tangente hiperbólica.
-- La entrena con retropropagación del error (*backpropagation*) a partir de una tipografía monoespaciada en un BMP monocromo.
-- Guarda y recupera la red en un archivo binario, así el entrenamiento puede continuarse.
-- Reconoce el texto de una imagen BMP monocroma, carácter por carácter.
+## What it does
 
-## Estructura
+- Builds a network with any number of layers and neurons. Each layer uses an activation function of your choice: sigmoid, ReLU, identity or hyperbolic tangent.
+- Trains it with backpropagation, using a monospaced typeface stored as a monochrome BMP.
+- Saves and loads the network in a binary file, so training can be resumed.
+- Recognizes the text in a monochrome BMP image, one character at a time.
+
+## Project layout
 
 ```
-libs/              TDAs compartidos: matriz, imagen, tipografía y red neuronal
-Tipografias/       una carpeta por tipografía, con su .txt, su .bmp y la red entrenada (.bin)
-Resultados/        registros de los ensayos (entrenamiento, reconocimiento, Valgrind y prueba de gradiente)
-Pruebas/           prueba de gradiente numérico de la retropropagación (gradiente.c y Makefile)
-Entrenamiento/     programa entrenar (entrenar.c y Makefile)
-Procesamiento/     programa procesar (procesar.c y Makefile)
-Imagenes/          diagramas del informe
-Informe.md         informe técnico
+libs/              Shared abstract data types: matrix, image, typeface and neural network
+Tipografias/       One folder per typeface, with its .txt, its .bmp and the trained network (.bin)
+Resultados/        Logs of the experiments (training, recognition, Valgrind and gradient test)
+Pruebas/           Numerical gradient test of backpropagation (gradiente.c and Makefile)
+Entrenamiento/     The entrenar (train) program: entrenar.c and Makefile
+Procesamiento/     The procesar (process) program: procesar.c and Makefile
+Imagenes/          Diagrams of the report
+Informe.md         Technical report (in Spanish)
 ```
 
-Los tipos abstractos de datos (TDA) son cuatro:
+There are four abstract data types (ADTs):
 
-| TDA | Archivo | Función |
-| :-- | :------ | :------ |
-| `matriz_t` | `libs/matriz.c` | Matriz dinámica de `float`: producto, extensión con sesgo, función por elemento, lectura y escritura binaria |
-| `imagen_t` | `libs/imagen.c` | Lee BMP monocromos de 1 bit y entrega sus píxeles |
-| `tipografia_t` | `libs/tipografia.c` | Lee el `.txt` de la tipografía, extrae cada carácter de la imagen y codifica o decodifica la salida de la red |
-| `redNeuronal_t` | `libs/redNeuronal.c` | Capas, pesos y activaciones: evaluar, retropropagar, guardar y cargar |
+| ADT | File | Role |
+| :-- | :--- | :--- |
+| `matriz_t` (matrix) | `libs/matriz.c` | Dynamic matrix of `float`: product, bias extension, element-wise function, binary read and write |
+| `imagen_t` (image) | `libs/imagen.c` | Reads 1-bit monochrome BMP files and returns their pixels |
+| `tipografia_t` (typeface) | `libs/tipografia.c` | Reads the typeface `.txt`, extracts each character from the image, and encodes or decodes the network output |
+| `redNeuronal_t` (neural network) | `libs/redNeuronal.c` | Layers, weights and activations: evaluate, backpropagate, save and load |
 
-## Requisitos
+## Requirements
 
-- Compilador C con soporte de C99 (GCC).
+- A C compiler with C99 support (GCC).
 - `make`.
-- Opcional: Valgrind, para revisar fugas de memoria.
+- Optional: Valgrind, to check for memory leaks.
 
-## Compilar
+## Build
 
-Cada programa se compila por separado, con `-Wall -Werror -std=c99 -pedantic`:
-
-```sh
-cd Entrenamiento && make      # genera ./entrenar
-cd ../Procesamiento && make   # genera ./procesar
-```
-
-`make clean` borra los objetos y el ejecutable de esa carpeta.
-
-Con MinGW en Windows, las versiones antiguas de `printf` no reconocen `%zu` y `-Werror` detiene la compilación. Se resuelve agregando `-D__USE_MINGW_ANSI_STDIO=1` a `CFLAGS`.
-
-## Formato de una tipografía
-
-Una tipografía son tres archivos con el mismo nombre base:
-
-| Archivo | Contenido |
-| :------ | :-------- |
-| `nombre.txt` | Primera línea: cantidad de caracteres, ancho y alto en píxeles (`36 24 45`). Luego un número de clase por carácter y, por último, una línea con la representación de cada clase |
-| `nombre.bmp` | BMP monocromo de 1 bit con todos los caracteres en una sola fila, uno detrás del otro |
-| `nombre.bin` | Red entrenada. Lo crea `entrenar` |
-
-El número de entradas de la red es ancho × alto. El número de salidas es la cantidad de representaciones del `.txt`.
-
-## Entrenar
+Each program is built separately, with `-Wall -Werror -std=c99 -pedantic`:
 
 ```sh
-./entrenar <tipografia> <iteraciones> <eta>
+cd Entrenamiento && make      # builds ./entrenar
+cd ../Procesamiento && make   # builds ./procesar
 ```
 
-- `tipografia`: ruta sin extensión, por ejemplo `../Tipografias/alfabeto/alfabeto`.
-- `iteraciones`: cantidad de pasadas completas por todos los caracteres.
-- `eta`: grado de aprendizaje.
+`make clean` removes the object files and the executable in that folder.
 
-Si `nombre.bin` no existe, el programa pregunta por la configuración de la red:
+With MinGW on Windows, older versions of `printf` do not recognize `%zu`, and `-Werror` stops the build. Add `-D__USE_MINGW_ANSI_STDIO=1` to `CFLAGS` to fix it.
+
+## Typeface format
+
+A typeface is three files with the same base name:
+
+| File | Contents |
+| :--- | :------- |
+| `name.txt` | First line: number of characters, then width and height in pixels (`36 24 45`). Then one class number per character and, last, one line with the representation of each class |
+| `name.bmp` | 1-bit monochrome BMP with all the characters in a single row, one after another |
+| `name.bin` | Trained network. Created by `entrenar` |
+
+The number of network inputs is width × height. The number of outputs is the number of representations in the `.txt`.
+
+## Train
+
+```sh
+./entrenar <typeface> <iterations> <eta>
+```
+
+- `typeface`: path without extension, for example `../Tipografias/alfabeto/alfabeto`.
+- `iterations`: number of complete passes over all the characters.
+- `eta`: learning rate.
+
+If `name.bin` does not exist, the program asks for the network configuration (the prompts are in Spanish):
 
 ```
 Numero de capas: 5
@@ -88,70 +92,70 @@ Activación para la capa I^0 -> I^1: 0
 ...
 ```
 
-El número de capas incluye la entrada y la salida, y debe ser al menos 3. Las neuronas de entrada y de salida se fijan según la tipografía. Hay una activación por cada paso entre capas, es decir, una menos que la cantidad de capas.
+The number of layers includes the input and the output, and must be at least 3. The input and output neurons are fixed by the typeface. There is one activation per step between layers, that is, one fewer than the number of layers.
 
-El `.bin` se guarda junto al `.txt` y al `.bmp`, en la carpeta de la tipografía, y `procesar` lo lee de ahí: no hay que copiarlo.
+The `.bin` is saved next to the `.txt` and the `.bmp`, in the typeface folder, and `procesar` reads it from there: there is nothing to copy.
 
-Si `nombre.bin` ya existe, la red se carga y el entrenamiento continúa desde ese punto. En cada iteración se imprime el error cuadrático total `L`. Al terminar, la red se guarda en `nombre.bin`.
+If `name.bin` already exists, the network is loaded and training continues from that point. Each iteration prints the total squared error `L`. When it finishes, the network is saved to `name.bin`.
 
-Ejemplo:
+Example:
 
 ```sh
 cd Entrenamiento
 ./entrenar ../Tipografias/patentes/patentes 20 0.001
 ```
 
-## Procesar una imagen
+## Process an image
 
 ```sh
-./procesar <tipografia> <imagen>
+./procesar <typeface> <image>
 ```
 
-- `tipografia`: ruta sin extensión de la tipografía ya entrenada (usa `.txt` y `.bin`).
-- `imagen`: ruta del BMP a leer, sin extensión. El programa agrega `.bmp`.
+- `typeface`: path without extension of the already trained typeface (uses the `.txt` and the `.bin`).
+- `image`: path of the BMP to read, without extension. The program appends `.bmp`.
 
-La imagen debe estar formada por una grilla de caracteres del tamaño de la tipografía. El texto reconocido se escribe por la salida estándar.
+The image must be a grid of characters the size of the typeface. The recognized text is written to standard output.
 
-Ejemplo con las muestras incluidas:
+Example with the included samples:
 
 ```sh
 cd Procesamiento
 ./procesar ../Tipografias/alfabeto/alfabeto ../Tipografias/alfabeto/quijote
 ```
 
-## Pruebas
+## Tests
 
-`Pruebas/gradiente.c` compara, para cada peso de la red, el gradiente que calcula `retropropagar` con una diferencia finita del error. Cubre redes de 3 y 4 capas con sigmoidea, tanh, ReLU e identidad, y termina con código 0 si todos los casos coinciden:
+`Pruebas/gradiente.c` compares, for every weight of the network, the gradient computed by `retropropagar` (backpropagate) against a finite difference of the error. It covers networks of 3 and 4 layers with sigmoid, tanh, ReLU and identity, and exits with code 0 if all the cases agree:
 
 ```sh
 cd Pruebas
 make test
 ```
 
-## Otras utilidades
+## Other uses
 
-La biblioteca de `libs/` no depende de las imágenes: la red recibe y devuelve vectores de números (`matriz_t`), y las capas, las neuronas y las activaciones se eligen libremente. Solo los programas `entrenar` y `procesar` están atados a los caracteres. Con otro código que convierta los datos en vectores normalizados, la misma red puede clasificar filas de una tabla de medidas o, con activación de identidad en la salida, estimar un valor continuo. Estos usos no se probaron en este repositorio.
+The library in `libs/` does not depend on images: the network receives and returns vectors of numbers (`matriz_t`), and the layers, neurons and activations are chosen freely. Only the `entrenar` and `procesar` programs are tied to characters. With other code that turns data into normalized vectors, the same network can classify rows of a table of measurements or, with an identity activation on the output, estimate a continuous value. These uses were not tested in this repository.
 
-## Resultados
+## Results
 
-Ensayos en Ubuntu 22.04 (WSL 2), GCC 11.4.0. Una capa oculta, sigmoidea, una sola corrida por tipografía:
+Experiments on Ubuntu 22.04 (WSL 2), GCC 11.4.0. One hidden layer, sigmoid, a single run per typeface:
 
-| Tipografía | Neuronas ocultas | Iteraciones | Tiempo | Resultado |
-| :--------- | ---------------: | ----------: | -----: | :-------- |
-| `aaññ` | 10 | 3000 | 0,6 s | 4 de 4 |
-| `alfabeto` | 50 | 2000 | 54 s | 88 de 88, y 400 de 400 en un texto de 8 renglones |
-| `patentes` | 40 | 2000 | 70 s | 50 de 50 patentes |
-| `patentes_viejas` | 40 | 2000 | 22 s | 50 de 50 patentes |
-| `mnist` | 30 | 60 | 30 s | 995 de 1000 dígitos de entrenamiento (99,5 %); 214 de 250 dígitos no vistos (85,6 %) |
+| Typeface | Hidden neurons | Iterations | Time | Result |
+| :------- | -------------: | ---------: | ---: | :----- |
+| `aaññ` | 10 | 3000 | 0.6 s | 4 of 4 |
+| `alfabeto` | 50 | 2000 | 54 s | 88 of 88, and 400 of 400 in an 8-line text |
+| `patentes` | 40 | 2000 | 70 s | 50 of 50 license plates |
+| `patentes_viejas` | 40 | 2000 | 22 s | 50 of 50 license plates |
+| `mnist` | 30 | 60 | 30 s | 995 of 1000 training digits (99.5 %); 214 of 250 unseen digits (85.6 %) |
 
-<p align="center"><img src="Imagenes/4.2_Entrenamiento/curvas_error.png" alt="Error por iteración en el entrenamiento de las cinco tipografías" width="720"></p>
+<p align="center"><img src="Imagenes/4.2_Entrenamiento/curvas_error_en.png" alt="Error per iteration when training the five typefaces" width="720"></p>
 
-Las imágenes de prueba de las tipografías de letras usan los mismos dibujos que el entrenamiento, así que esos resultados comprueban la lectura de la imagen y no la generalización. Solo `mnist` se midió con datos nuevos. Detalles, limitaciones y defectos corregidos en el capítulo 4 y 5 del [informe](Informe.md). Los registros están en [Resultados/](Resultados/).
+The test images for the letter typefaces use the same drawings as the training, so those results check that the image is read correctly, not that the network generalizes. Only `mnist` was measured on new data. Details, limitations and fixed defects are in chapters 4 and 5 of the [report](Informe.md) (in Spanish). The logs are in [Resultados/](Resultados/).
 
-## Licencia
+## License
 
-El código está bajo licencia MIT. Ver [LICENSE](LICENSE).
+The code is under the MIT license. See [LICENSE](LICENSE).
 
-Las tipografías de ejemplo de la carpeta `Tipografias/` (imágenes y una fuente) no están cubiertas por la licencia MIT. Cada una tiene su propio origen y sus propias condiciones, que se detallan en [Tipografias/README.md](Tipografias/README.md).
+The sample typefaces in the `Tipografias/` folder (images and one font) are not covered by the MIT license. Each has its own origin and its own terms, described in [Tipografias/README.md](Tipografias/README.md) (in Spanish).
 
 © 2026 Federico Romero.
