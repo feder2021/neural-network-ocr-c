@@ -1,0 +1,11 @@
+Cargando la red desde el archivo binario: ../Tipografias/aaññ/aaññ.bin
+Capa 0 = 200 neuronas
+Capa 1 = 10 neuronas
+Capa 2 = 4 neuronas
+Activacion 0 = SIGMOIDEA
+Activacion 1 = SIGMOIDEA
+AaÑñ
+
+real	0m0.008s
+user	0m0.002s
+sys	0m0.000s

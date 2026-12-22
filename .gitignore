@@ -1,0 +1,27 @@
+# Objetos y ejecutables generados por make
+*.o
+*.obj
+*.exe
+/Entrenamiento/entrenar
+/Procesamiento/procesar
+
+# Entorno de edición
+.vscode/
+.idea/
+
+# Copias y archivos temporales
+* - copia.*
+*~
+*.swp
+*.log
+.DS_Store
+Thumbs.db
+
+# Salidas de Valgrind y volcados
+vgcore.*
+core
+
+# Excepcion: los registros de los ensayos son evidencia del informe
+!Resultados/*.log
+/Pruebas/gradiente
+/Pruebas/gradiente.exe

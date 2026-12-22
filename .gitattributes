@@ -1,0 +1,15 @@
+# Fin de linea LF en texto, para que se lea igual en Linux y en Windows
+*.c   text eol=lf
+*.h   text eol=lf
+*.py  text eol=lf
+*.md  text eol=lf
+Makefile text eol=lf
+Tipografias/**/*.txt text eol=lf
+
+# Archivos binarios
+*.bmp binary
+*.bin binary
+*.ttf binary
+*.pil binary
+*.pbm binary
+*.pdf binary

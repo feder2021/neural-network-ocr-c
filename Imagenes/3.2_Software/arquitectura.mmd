@@ -1,0 +1,20 @@
+flowchart TD
+  subgraph Programas
+    E["entrenar.c"]
+    P["procesar.c"]
+  end
+  subgraph TDAs
+    R["redNeuronal_t"]
+    T["tipografia_t"]
+    I["imagen_t"]
+    M["matriz_t"]
+  end
+  E --> R
+  E --> T
+  E --> I
+  P --> R
+  P --> T
+  P --> I
+  R --> M
+  T --> M
+  T --> I

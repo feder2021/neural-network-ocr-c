@@ -1,0 +1,11 @@
+Cargando la red desde el archivo binario: ../Tipografias/alfabeto/alfabeto.bin
+Capa 0 = 200 neuronas
+Capa 1 = 50 neuronas
+Capa 2 = 88 neuronas
+Activacion 0 = SIGMOIDEA
+Activacion 1 = SIGMOIDEA
+ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyzÁáÉéÍíÓóÚúÜüÑñ 0123456789.,;:¿?¡!-()
+
+real	0m0.031s
+user	0m0.005s
+sys	0m0.004s

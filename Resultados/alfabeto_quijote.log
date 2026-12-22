@@ -1,0 +1,18 @@
+Cargando la red desde el archivo binario: ../Tipografias/alfabeto/alfabeto.bin
+Capa 0 = 200 neuronas
+Capa 1 = 50 neuronas
+Capa 2 = 88 neuronas
+Activacion 0 = SIGMOIDEA
+Activacion 1 = SIGMOIDEA
+En un lugar de la Mancha, de cuyo nombre no quiero
+acordarme, no ha mucho tiempo que vivía un hidalgo
+de los de lanza en astillero, adarga antigua,     
+rocín flaco y galgo corredor. Una olla de algo más
+vaca que carnero, salpicón las más noches, duelos 
+y quebrantos los sábados, lantejas los viernes,   
+algún palomino de añadidura los domingos,         
+consumían las tres partes de su hacienda.         
+
+real	0m0.061s
+user	0m0.033s
+sys	0m0.000s

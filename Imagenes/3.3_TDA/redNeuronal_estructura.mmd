@@ -1,0 +1,21 @@
+flowchart TB
+  R["redNeuronal_t<br/>numero_capas = 3<br/>neuronas = [201, 11, 4]"]
+  subgraph CAP["capas: 3 matrices de 1 fila"]
+    C0["capas[0]<br/>1 × 201<br/>entrada y sesgo"]
+    C1["capas[1]<br/>1 × 11<br/>oculta y sesgo"]
+    C2["capas[2]<br/>1 × 4<br/>salida"]
+    C0 ~~~ C1 ~~~ C2
+  end
+  subgraph PES["pesos: 2 matrices"]
+    W0["pesos[0]<br/>201 × 11"]
+    W1["pesos[1]<br/>11 × 4"]
+    W0 ~~~ W1
+  end
+  subgraph FUN["funcion: 2 punteros a función"]
+    F0["funcion[0]<br/>sigmoidea"]
+    F1["funcion[1]<br/>sigmoidea"]
+    F0 ~~~ F1
+  end
+  R --> CAP
+  R --> PES
+  R --> FUN

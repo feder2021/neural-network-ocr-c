@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  construir-y-probar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el código
+        uses: actions/checkout@v4
+
+      - name: Compilar los dos programas (-Wall -Werror -std=c99 -pedantic)
+        run: |
+          make -C Entrenamiento
+          make -C Procesamiento
+
+      - name: Prueba de gradiente numérico de la retropropagación
+        run: make -C Pruebas test
+
+      - name: Reconocer texto con las redes incluidas
+        run: |
+          ./Procesamiento/procesar Tipografias/aaññ/aaññ Tipografias/aaññ/aaññ | tail -n 1 | grep -x 'AaÑñ'
+          ./Procesamiento/procesar Tipografias/alfabeto/alfabeto Tipografias/alfabeto/quijote | tail -n 8
+
+      - name: Entrenar una red desde cero (prueba rápida)
+        run: |
+          mkdir "$RUNNER_TEMP/t"
+          cp Tipografias/aaññ/aaññ.txt Tipografias/aaññ/aaññ.bmp "$RUNNER_TEMP/t/"
+          printf '3\n10\n0\n0\n' | ./Entrenamiento/entrenar "$RUNNER_TEMP/t/aaññ" 50 0.5 | tail -n 2
+          test -s "$RUNNER_TEMP/t/aaññ.bin"
+
+      - name: Memoria con Valgrind
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y valgrind
+          valgrind --leak-check=full --error-exitcode=1 ./Procesamiento/procesar Tipografias/alfabeto/alfabeto Tipografias/alfabeto/quijote > /dev/null

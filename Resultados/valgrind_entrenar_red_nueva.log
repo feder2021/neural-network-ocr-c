@@ -1,0 +1,37 @@
+==35470== Memcheck, a memory error detector
+==35470== Copyright (C) 2002-2017, and GNU GPL'd, by Julian Seward et al.
+==35470== Using Valgrind-3.18.1 and LibVEX; rerun with -h for copyright info
+==35470== Command: ./entrenar /tmp/aanin/aa____ 20 0.5
+==35470== 
+Red no entrenada, configurar la red:
+Numero de capas: Numero de neuronas para la capa I^1: Activaciones: 0 -> Sigmoidea, 1 -> ReLU, 2 -> Identidad, 3 -> Tanh
+Activación para la capa I^0 -> I^1: Activación para la capa I^1 -> I^2: L= 2.254469
+L= 1.718046
+L= 1.636426
+L= 1.597431
+L= 1.573226
+L= 1.551408
+L= 1.525376
+L= 1.493531
+L= 1.458041
+L= 1.420617
+L= 1.380964
+L= 1.338017
+L= 1.291059
+L= 1.240601
+L= 1.188324
+L= 1.135710
+L= 1.083425
+L= 1.031712
+L= 0.980877
+L= 0.931542
+Red neuronal guardada!
+==35470== 
+==35470== HEAP SUMMARY:
+==35470==     in use at exit: 0 bytes in 0 blocks
+==35470==   total heap usage: 1,875 allocs, 1,875 frees, 191,362 bytes allocated
+==35470== 
+==35470== All heap blocks were freed -- no leaks are possible
+==35470== 
+==35470== For lists of detected and suppressed errors, rerun with: -s
+==35470== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

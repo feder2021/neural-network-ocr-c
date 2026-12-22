@@ -1,0 +1,11 @@
+Cargando la red desde el archivo binario: ../Tipografias/patentes_viejas/patentes_viejas.bin
+Capa 0 = 336 neuronas
+Capa 1 = 40 neuronas
+Capa 2 = 37 neuronas
+Activacion 0 = SIGMOIDEA
+Activacion 1 = SIGMOIDEA
+ABCDEFGHIJKLMNOPQRSTUVWXYZ 0123456789
+
+real	0m0.011s
+user	0m0.005s
+sys	0m0.000s
